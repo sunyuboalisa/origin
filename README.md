@@ -1,6 +1,6 @@
 # 原点 · 个人工作台
 
-用 Next.js 构建的中文个人工作台，结合 PARA 分类和每日任务管理。
+用 Next.js 和 TypeScript 构建的中文个人工作台，结合 PARA 分类和每日任务管理。
 
 - 在工作台查看今日任务，按标签、领域和进度筛选项目。
 - 在项目内编辑 Markdown README，使用分屏预览、代码高亮、公式和表格。
@@ -13,10 +13,11 @@
 
 ```sh
 npm ci
+npm run typecheck
 npm run dev
 ```
 
-打开 [本地工作台](http://localhost:3000)。首次访问包含示例数据，可以在工作台设置中移除。
+打开 [本地工作台](http://localhost:3000)。首次访问时工作台为空。
 
 ## 生产运行
 
