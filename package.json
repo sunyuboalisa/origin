@@ -1,12 +1,14 @@
 {
   "name": "para-desk",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "main": "index.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "desktop:build": "node scripts/export-desktop.mjs && tsc -p desktop",
+    "desktop:pack": "npm run desktop:build && electron-builder --publish never"
   },
   "keywords": [],
   "author": "",
@@ -34,6 +36,9 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3"
   }
 }

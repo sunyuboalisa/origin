@@ -1,0 +1,71 @@
+name: Desktop release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+concurrency: desktop-${{ github.ref }}
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run typecheck
+      - run: npm run desktop:pack
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: origin-${{ matrix.os }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          path: |
+            release/*.exe
+            release/*.AppImage
+            release/*.deb
+            release/*.dmg
+            release/*.blockmap
+            release/latest.yml
+            release/latest-linux.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Verify and publish all platforms
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for ext in exe AppImage deb dmg; do test -s Origin-*."$ext"; done
+          test -s latest.yml
+          test -s latest-linux.yml
+          sha256sum Origin-* latest*.yml > SHA256SUMS.txt
+          gh release create "$TAG" --verify-tag --repo "$GITHUB_REPOSITORY" --title "原点 $TAG" --draft \
+            --notes '个人工作台桌面版。Windows x64 请下载 .exe，Linux x64 请选择 AppImage 或 Debian/Ubuntu 的 .deb，macOS Intel 和 Apple 芯片请下载通用 .dmg。此版本未使用商业代码签名或 Apple 公证，系统可能提示无法验证开发者。桌面数据独立保存在本机，不自动导入浏览器数据。启动时检查更新，Windows 和 AppImage 可确认后安装，macOS 和 deb 提供下载提醒。' ./*
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

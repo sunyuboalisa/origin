@@ -12,3 +12,7 @@ node_modules/
 next-env.d.ts
 
 /private-local/
+/desktop/lib/
+/desktop-web/
+/release/
+/build/icon.png

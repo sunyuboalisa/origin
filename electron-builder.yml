@@ -1,0 +1,31 @@
+appId: io.github.sunyuboalisa.origin
+productName: 原点
+directories:
+  app: desktop
+  output: release
+files:
+  - lib/**/*
+  - from: ../desktop-web
+    to: web
+icon: build/icon.png
+artifactName: Origin-${version}-${os}-${arch}.${ext}
+publish:
+  provider: github
+  owner: sunyuboalisa
+  repo: origin
+win:
+  target: nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  executableName: origin-desk
+  category: Office
+  target: [AppImage, deb]
+mac:
+  identity: "-"
+  hardenedRuntime: false
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch: [universal]
