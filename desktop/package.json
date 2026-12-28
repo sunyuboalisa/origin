@@ -2,7 +2,11 @@
   "name": "origin-desk",
   "productName": "原点",
   "description": "原点个人工作台",
-  "author": "sunyuboalisa",
+  "homepage": "https://github.com/sunyuboalisa/origin",
+  "author": {
+    "name": "sunyuboalisa",
+    "email": "sunyuboalisa@users.noreply.github.com"
+  },
   "version": "0.1.0",
   "main": "lib/main.js",
   "dependencies": {

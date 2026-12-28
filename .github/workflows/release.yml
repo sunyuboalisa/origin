@@ -4,20 +4,22 @@ on:
     tags: ['v*.*.*']
 permissions:
   contents: read
-concurrency: desktop-${{ github.ref }}
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-22.04, macos-latest]
+        os: [windows-latest, ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -28,7 +30,14 @@ jobs:
       - run: npm ci
         working-directory: desktop
       - run: npm run typecheck
-      - run: npm run desktop:pack
+      - name: Build desktop packages
+        shell: bash
+        run: |
+          set -eo pipefail
+          npm run desktop:pack 2>&1 | tee build.log || {
+            tail -n 18 build.log | sed 's/^/::error::/'
+            exit 1
+          }
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
