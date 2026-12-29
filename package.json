@@ -8,7 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "desktop:build": "node scripts/export-desktop.mjs && tsc -p desktop",
-    "desktop:pack": "npm run desktop:build && electron-builder --publish never"
+    "desktop:pack": "npm run desktop:build && electron-builder --publish never && node scripts/create-dmg.mjs"
   },
   "keywords": [],
   "author": "",

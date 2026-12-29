@@ -27,5 +27,5 @@ mac:
   hardenedRuntime: false
   category: public.app-category.productivity
   target:
-    - target: dmg
+    - target: dir
       arch: [universal]
