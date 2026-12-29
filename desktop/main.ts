@@ -2,8 +2,21 @@ import { app, BrowserWindow, dialog, Menu, net, protocol, session, shell } from 
 import { autoUpdater } from 'electron-updater'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { ipcMain } from 'electron'
 
 const home = 'origin-app://local/'
+ipcMain.handle('origin-dav', async (event, url: string, auth: string, body?: string, tag?: string) => {
+  if (!event.senderFrame?.url.startsWith(home) || new URL(url).protocol !== 'https:' ||
+      !url.endsWith('/origin-v1.json')) throw Error('Invalid WebDAV request')
+  const headers = new Headers({ Authorization: auth })
+  if (body !== undefined) {
+    headers.set('Content-Type', 'application/json')
+    headers.set(tag ? 'If-Match' : 'If-None-Match', tag || '*')
+  }
+  const response = await fetch(url, { method: body === undefined ? 'GET' : 'PUT',
+    headers, body, redirect: 'error', signal: AbortSignal.timeout(30000) })
+  return { status: response.status, tag: response.headers.get('etag'), text: await response.text() }
+})
 const releases = 'https://github.com/sunyuboalisa/origin/releases/latest'
 protocol.registerSchemesAsPrivileged([
   {
@@ -69,7 +82,7 @@ function openWindow() {
     minWidth: 640,
     minHeight: 480,
     title: '原点',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   })
   win.webContents.on('will-navigate', (event, url) => {
     if (!url.startsWith(home)) event.preventDefault()

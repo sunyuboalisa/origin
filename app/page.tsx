@@ -1,5 +1,6 @@
 'use client'
 import type { Item } from './types'
+import DavSync from './DavSync'
 import { useState, useEffect } from 'react'
 import {
   House,
@@ -557,8 +558,9 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
+                <DavSync rows={data} storageKey={key} apply={set} />
                 <h3>本地数据</h3>
-                <p>所有数据保存在当前浏览器。清空示例会移除示例条目及对它们的修改，保留你新建的内容。</p>
+                <p>清空示例会移除示例条目及对它们的修改，保留你新建的内容。</p>
                 <button
                   className="danger"
                   onClick={async () => {
